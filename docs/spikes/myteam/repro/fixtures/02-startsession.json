@@ -1,0 +1,19 @@
+{
+  "response": {
+    "data": {
+      "aimsid": "\u003cREDACTED\u003e",
+      "fetchBaseURL": "https://u.myteam.vmailru.\u003cREDACTED\u003e?aimsid=001.1258355982.0436183717:5e0a1f91552eb@guest\u0026first=1\u0026rnd=1797182600.119499",
+      "myInfo": {
+        "aimId": "5e0a1f91552eb@guest",
+        "displayId": "5e0a1f91552eb@guest",
+        "globalFlags": 32,
+        "hasMail": 1,
+        "userType": "interop"
+      },
+      "ts": 1797182600
+    },
+    "statusCode": 200,
+    "statusDetailCode": 1,
+    "statusText": "Ok.  statusDetailCode 1"
+  }
+}
