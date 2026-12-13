@@ -296,8 +296,14 @@ Cross-day reuse: pending (schedule a next-day probe).
   joined and has stayed SERVER for hours across many join/leave cycles.
 - Per-conversation media caps differ: the original room caps camera at 1200 kbps, the
   self-created rooms at 2000 kbps (settings-update notification). Don't hardcode caps.
-- C8/C9 (2-4 h synthetic publish soak, churn-induced flips): pending, browser-SDK soak
-  started same day.
+- C8 interim (browser SDK soak, synthetic canvas 640x480@15 + tone): publishing confirmed
+  via patched-getUserMedia; first stats sample: video encoder active (framesEncoded
+  growing), RTT 16 ms, loss 0, ~666 kbps available outbound; audio sent 0 bytes (autoplay
+  policy suspends the AudioContext without a user gesture - silent audio track still
+  published). The page died ~45 min in (tab reset to about:blank); relaunched - browser
+  soaks are fragile, a headless pion publisher is the production-grade C8.
+- The original conversation survived 2.8+ h from creation (callLinkInfo `createdAt` to the
+  post-loop control join) with all participants gone in between - see A1/A2.
 
 ### 12.4 D. Provider-spec pins (verified, no guessing)
 
@@ -333,9 +339,11 @@ device=browser, capabilities=253F, tgt=join` (+`recoverTs` on retry). No Origin/
 
 ### 12.5 E. Anti-abuse probes
 
-- E14 (8 joins / ~1 h spread, one IP, one link): running at write time; no throttle,
-  captcha or failing step observed across ~25 joins + ~35 auth chains in ~2 h. Results
-  appended below when the loop finishes.
+- **E14 (join frequency): clean.** 8 planned joins at 420+-60 s spread (17:40:14-18:35:30
+  UTC, 55 min, one IP, one link): 8/8 `ok:true`, chain_ms 283-447, unique random `sn`
+  per join, zero throttle/captcha/failing steps; a 9th control join immediately after the
+  loop also succeeded. Across the whole evening ~35 auth chains + ~30 WS joins from one IP:
+  no blocking observed at this rate.
 - E15 fingerprintable state: nothing persistent client-side (no cookies, random sn/peerId/
   deviceId/name per join). Server-side identity is per-auth; the only stable signal is the
   IP. What would look bot-like: fixed display names, join cadence far above human, and
