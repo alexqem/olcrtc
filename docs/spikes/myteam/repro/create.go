@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -28,11 +29,7 @@ func fbCall(c *creds, method string, params map[string]any, withSession bool) (m
 		keys = append(keys, k)
 	}
 	// stable order for reproducible bodies
-	for i := 1; i < len(keys); i++ {
-		for j := i; j > 0 && keys[j] < keys[j-1]; j-- {
-			keys[j], keys[j-1] = keys[j-1], keys[j]
-		}
-	}
+	slices.Sort(keys)
 	for _, k := range keys {
 		parts = append(parts, k+"="+url.QueryEscape(flatParam(params[k])))
 	}
@@ -137,8 +134,8 @@ func cmdCreate(args []string) error {
 	}
 	convID := uuid4()
 	m, err := fbCall(c, "vchat.startConversation", map[string]any{
-		"conversationId": convID,
-		"isVideo":        false,
+		"conversationId":  convID,
+		"isVideo":         false,
 		"protocolVersion": 6,
 		"createJoinLink":  true,
 	}, *session)
@@ -160,13 +157,15 @@ func cmdCreate(args []string) error {
 		}
 	}
 	if jl != "" {
-		fmt.Println("JOIN_LINK_SHAPE:", shapeOf(jl))
+		fmt.Println("JOIN_LINK_SHAPE:", previewLink(jl))
 	}
 	return nil
 }
 
-func shapeOf(s string) string {
-	if len(s) > 60 {
+// previewLink shows the first chars plus the length of a join link shape;
+// deliberately different from truncate() (body dumps).
+func previewLink(s string) string {
+	if len(s) > 20 {
 		return s[:20] + "...(" + strconv.Itoa(len(s)) + " chars)"
 	}
 	return s

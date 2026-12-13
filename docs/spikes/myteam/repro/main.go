@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"math/rand"
+	mathrand "math/rand"
 	"os"
 	"path/filepath"
 	"strings"
@@ -42,10 +42,12 @@ func main() {
 
 func usage() {
 	fmt.Fprintln(os.Stderr, `usage:
-  repro.exe chain    -link <hash|url> -name <n> -observe <sec> -action observe|hangup|abrupt -frames <file> -save <dir>
-  repro.exe joinloop -link <hash|url> -name-prefix <p> -count <n> -interval <sec> -jitter <sec> -observe <sec> -out <file>
-  repro.exe fb       -method <vchat.x> -params <json> -link <hash> -session=true|false -v
-  repro.exe create   -link <hash> -name <n> -session=true|false`)
+  repro.exe chain    -link <hash|url> -name <n> -observe <sec> -action hangup|abrupt|close -frames <file> -save <dir> [-nolinkinfo]
+  repro.exe joinloop -link <hash|url> -name-prefix <p> -count <n> -interval <sec> -jitter <sec> -observe <sec> -out <file> [-nolinkinfo]
+  repro.exe fb       -method <vchat.x> -params <json> [-params-file f] -link <hash> -session=true|false -v
+  repro.exe create   -link <hash> -name <n> -session=true|false [-nolinkinfo]
+  repro.exe dial     -url <ws> [-url-file f] [-extra <query>] -observe <sec> -action close|hangup|abrupt -frames <file>
+  repro.exe redial   -link <hash|url> -name <n> -hold <sec> -gap <sec> -observe2 <sec> -frames <file>`)
 	os.Exit(2)
 }
 
@@ -54,7 +56,7 @@ func cmdChain(args []string) error {
 	link := fs.String("link", "", "join link hash or url")
 	name := fs.String("name", "olcrtc-probe-"+randHex(4), "guest display name")
 	observe := fs.Int("observe", 30, "seconds to observe the WS before acting")
-	action := fs.String("action", "observe", "observe | hangup | abrupt (process exit, no close frame)")
+	action := fs.String("action", "hangup", "hangup | abrupt (process exit, no close frame) | close (anything else)")
 	frames := fs.String("frames", "", "append WS frames as JSONL to this file")
 	save := fs.String("save", "", "directory to save sanitized step fixtures")
 	noLinkInfo := fs.Bool("nolinkinfo", false, "skip step 4 callLinkInfo (probe self-created links)")
@@ -97,6 +99,9 @@ func cmdJoinLoop(args []string) error {
 		return err
 	}
 	skipLinkInfo = *noLinkInfo
+	if *jitter < 0 {
+		*jitter = 0 // mathrand.Intn panics on n <= 0
+	}
 	if *link == "" {
 		return fmt.Errorf("-link is required")
 	}
@@ -128,7 +133,7 @@ func cmdJoinLoop(args []string) error {
 		if i == *count-1 {
 			break
 		}
-		wait := time.Duration(*interval)*time.Second + time.Duration(rand.Intn(*jitter+1))*time.Second
+		wait := time.Duration(*interval)*time.Second + time.Duration(mathrand.Intn(*jitter+1))*time.Second
 		fmt.Printf("sleep %s\n", wait.Round(time.Second))
 		time.Sleep(wait)
 	}
@@ -210,13 +215,20 @@ func emitRow(path string, row map[string]any) {
 	if path == "" {
 		return
 	}
-	b, _ := json.Marshal(row)
+	b, err := json.Marshal(row)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "warn: emit row marshal:", err)
+		return
+	}
 	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
 	if err != nil {
+		fmt.Fprintln(os.Stderr, "warn: emit row open:", err)
 		return
 	}
 	defer f.Close()
-	f.Write(append(b, '\n'))
+	if _, err := f.Write(append(b, '\n')); err != nil {
+		fmt.Fprintln(os.Stderr, "warn: emit row write:", err)
+	}
 }
 
 // saveFixtures writes sanitized per-step response fixtures for provider tests.
@@ -225,12 +237,12 @@ func saveFixtures(dir string, c *creds) error {
 		return err
 	}
 	names := map[string]string{
-		"rapi/auth/guest":           "01-auth-guest.json",
-		"wim/aim/startSession":      "02-startsession.json",
-		"rapi/okcalls/getAuthToken": "03-getauthtoken.json",
-		"rapi/okcalls/callLinkInfo": "04-calllinkinfo.json",
-		"fb.do:anonymLogin":         "05-anonymlogin.json",
-		"fb.do:join":                "06-join.json",
+		"rapi/auth/guest":                    "01-auth-guest.json",
+		"wim/aim/startSession":               "02-startsession.json",
+		"rapi/okcalls/getAuthToken":          "03-getauthtoken.json",
+		"rapi/okcalls/callLinkInfo":          "04-calllinkinfo.json",
+		"fb.do:anonymLogin":                  "05-anonymlogin.json",
+		"fb.do:vchat.joinConversationByLink": "06-join.json",
 	}
 	for _, s := range steps {
 		file, ok := names[s.Step]

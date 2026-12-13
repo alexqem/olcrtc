@@ -43,6 +43,9 @@ Proven headless with a bare HTTP client, zero cookies, zero special headers:
    {"reqId":"<rand>-<ts>","params":{"name":"<guest name>","scopes":["calls/<joinLinkHash>"]}}
    -> {"status":{"code":20000},"results":{"sn":"<16hex>@guest","token":"<base64 Mail.ru ID token>"}}
    * name is REQUIRED: without it -> status 40000
+   * the scopes FIELD is required too (40000 without it); its VALUE is not validated
+     at auth time - a bogus calls/<x> still authenticates, access is enforced later
+     by callLinkInfo (40003), so do not treat 40003 as a dead link
    * the invite link hash is the scope credential: no password, no account
 
 2. POST u.myteam.vmailru.net/api/v150/wim/aim/startSession   (form-encoded)

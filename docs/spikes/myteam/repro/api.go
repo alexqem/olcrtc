@@ -4,7 +4,7 @@ package main
 
 import (
 	"bytes"
-	"crypto/rand"
+	crand "crypto/rand"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -23,6 +23,19 @@ const (
 	appKey       = "CIAPPDKGDIHBABABA"
 	protoVer     = "6" // joinFromMultipleDevices in the SDK
 	capabilities = "253F"
+
+	// wire constants the SDK sends; copied verbatim from the VK_TEAMS profile
+	clientTypeValue   = "VK_TEAMS"
+	platformValue     = "WEB"
+	appVersionValue   = "0.0.0"
+	deviceValue       = "browser"
+	languageValue     = "ru-RU"
+	clientNameValue   = "webVKTeams"
+	sessionTimeoutSec = "2592000" // 30 days, IM session
+	tgtJoin           = "join"
+
+	// truncLimit is the shared body/preview truncation limit.
+	truncLimit = 300
 )
 
 // static caps blobs copied verbatim from the web client (public, not secrets).
@@ -43,28 +56,19 @@ type creds struct {
 	WSEndpoint string         // join response endpoint, step 6
 	JoinRaw    map[string]any // full step 6 response
 	ConvID     string         // conversation UUID, step 4
-	steps      []stepLog
 }
 
-type stepLog struct {
-	Step string
-	URL  string
-	Code int
-	Body map[string]any
-	Raw  string
-	MS   int64
-}
-
+//nolint:gochecknoglobals // single-process spike CLI probe
 var httpcli = &http.Client{Timeout: 30 * time.Second}
 
 func randHex(n int) string {
 	b := make([]byte, n)
-	_, _ = rand.Read(b)
+	_, _ = crand.Read(b)
 	return hex.EncodeToString(b)
 }
 
 func reqID() string {
-	n, err := rand.Int(rand.Reader, big.NewInt(90000))
+	n, err := crand.Int(crand.Reader, big.NewInt(90000))
 	if err != nil {
 		n = big.NewInt(12345)
 	}
@@ -89,18 +93,32 @@ func post(label, uri, contentType, body string) (map[string]any, string, int, er
 		return nil, "", resp.StatusCode, err
 	}
 	var m map[string]any
-	_ = json.Unmarshal(raw, &m)
+	if jerr := json.Unmarshal(raw, &m); jerr != nil {
+		fmt.Printf("[step] %s http=%d non-JSON body: %s\n", label, resp.StatusCode, truncate(string(raw)))
+	}
 	steps = append(steps, stepLog{Step: label, URL: uri, Code: resp.StatusCode, Body: m, Raw: string(raw), MS: time.Since(t0).Milliseconds()})
 	fmt.Printf("[step] %s http=%d %dms body=%d bytes\n", label, resp.StatusCode, time.Since(t0).Milliseconds(), len(raw))
 	return m, string(raw), resp.StatusCode, nil
 }
 
-// steps accumulates every HTTP response for fixture extraction.
+// stepLog records one HTTP response for fixture extraction.
+type stepLog struct {
+	Step string
+	URL  string
+	Code int
+	Body map[string]any
+	Raw  string
+	MS   int64
+}
+
+//nolint:gochecknoglobals // single-process spike CLI probe
 var steps []stepLog
 
 // skipLinkInfo is set by creation probes: step 4 (callLinkInfo) validates the
 // guest scope against a real link; creation probes deliberately use a bogus
 // scope, so step 4 is skipped for them.
+//
+//nolint:gochecknoglobals // single-process spike CLI probe
 var skipLinkInfo bool
 
 // extractHash accepts a bare hash or any of the known link shapes.
@@ -196,10 +214,10 @@ func authChain(link, name string) (*creds, error) {
 		"userSn=" + url.QueryEscape(c.GuestSn),
 		"k=" + akesDevID,
 		"view=online",
-		"clientName=webVKTeams",
-		"language=ru-RU",
+		"clientName=" + clientNameValue,
+		"language=" + languageValue,
 		"deviceId=" + randHex(16),
-		"sessionTimeout=2592000",
+		"sessionTimeout=" + sessionTimeoutSec,
 		"assertCaps=" + staticAssertCaps,
 		"interestCaps=" + staticInterestCaps,
 		"subscriptions=" + url.QueryEscape("[{\"type\":\"status\"}]"),
@@ -239,7 +257,11 @@ func authChain(link, name string) (*creds, error) {
 		if err != nil {
 			return nil, fmt.Errorf("callLinkInfo: %w", err)
 		}
-		if sc := statusCode(m); sc != 20000 {
+		if sc := statusCode(m); sc == 40003 {
+			// No access: expected when a non-creator queries a self-created
+			// link; the join itself still works, so warn and continue.
+			fmt.Println("warn: callLinkInfo 40003 (no access; expected for self-created links), continuing")
+		} else if sc != 20000 {
 			return nil, fmt.Errorf("callLinkInfo: status %d reason=%v", sc, results(m))
 		}
 		c.ConvID = asString(results(m), "id")
@@ -265,18 +287,14 @@ func authChain(link, name string) (*creds, error) {
 
 // joinConv runs step 6 (vchat.joinConversationByLink) and fills the WS endpoint.
 func joinConv(c *creds, hash string) error {
-	fbBody := strings.Join([]string{
-		"joinLink=" + url.QueryEscape(hash),
-		"isVideo=false",
-		"protocolVersion=" + protoVer,
-		"capabilities=" + capabilities,
-		"anonymToken=" + url.QueryEscape(c.OKToken),
-		"session_key=" + url.QueryEscape(c.SessionKey),
-		"method=vchat.joinConversationByLink",
-		"format=JSON",
-		"application_key=" + appKey,
-	}, "&")
-	m, _, _, err := post("fb.do:join", fbBase+"/fb.do", "application/x-www-form-urlencoded", fbBody)
+	m, err := fbCall(c, "vchat.joinConversationByLink", map[string]any{
+		"joinLink":        hash,
+		"isVideo":         false,
+		"protocolVersion": protoVer,
+		"capabilities":    capabilities,
+		"anonymToken":     c.OKToken,
+		"session_key":     c.SessionKey,
+	}, true)
 	if err != nil {
 		return fmt.Errorf("join: %w", err)
 	}
@@ -291,8 +309,8 @@ func joinConv(c *creds, hash string) error {
 func truncate(v any) string {
 	b, _ := json.Marshal(v)
 	s := string(b)
-	if len(s) > 300 {
-		return s[:300] + "..."
+	if len(s) > truncLimit {
+		return s[:truncLimit] + "..."
 	}
 	return s
 }
@@ -304,13 +322,13 @@ func wsURL(endpoint string) string {
 		return endpoint
 	}
 	q := u.Query()
-	q.Set("platform", "WEB")
-	q.Set("appVersion", "0.0.0")
+	q.Set("platform", platformValue)
+	q.Set("appVersion", appVersionValue)
 	q.Set("version", protoVer)
-	q.Set("device", "browser")
+	q.Set("device", deviceValue)
 	q.Set("capabilities", capabilities)
-	q.Set("clientType", "VK_TEAMS")
-	q.Set("tgt", "join")
+	q.Set("clientType", clientTypeValue)
+	q.Set("tgt", tgtJoin)
 	u.RawQuery = q.Encode()
 	return u.String()
 }

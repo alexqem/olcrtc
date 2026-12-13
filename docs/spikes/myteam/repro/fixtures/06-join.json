@@ -1,7 +1,7 @@
 {
   "client_type": "VK_TEAMS",
   "device_idx": 0,
-  "endpoint": "wss://videowebrtc.okcdn.ru/ws2?externalUserId=5e0a1f91552eb%40guest\u0026\u003cREDACTED\u003e\u0026token=\u003cREDACTED\u003e\u0026peerId=4415264786299348",
+  "endpoint": "wss://videowebrtc.okcdn.ru/ws2?externalUserId=e28620abdc9be8%40guest\u0026conversationId=3a6d6c49-21af-48b1-9adc-ab738d7573ca\u0026token=\u003cREDACTED\u003e\u0026peerId=5195402978432644",
   "id": "3a6d6c49-21af-48b1-9adc-ab738d7573ca",
   "p2p_forbidden": false,
   "stun_server": {
@@ -24,7 +24,7 @@
     "155.212.204.196",
     "155.212.204.173"
   ],
-  "wt_endpoint": "https://videowebrtc.okcdn.ru:23456/wt?externalUserId=5e0a1f91552eb%40guest\u0026\u003cREDACTED\u003e\u0026token=\u003cREDACTED\u003e\u0026peerId=4415264786299348",
+  "wt_endpoint": "https://videowebrtc.okcdn.ru:23456/wt?externalUserId=e28620abdc9be8%40guest\u0026conversationId=3a6d6c49-21af-48b1-9adc-ab738d7573ca\u0026token=\u003cREDACTED\u003e\u0026peerId=5195402978432644",
   "wt_ip_addresses": [
     "155.212.205.229",
     "155.212.204.11",
