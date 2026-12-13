@@ -1,4 +1,4 @@
-// ai-generated: myteam spike repro - generic fb.do caller and conversation creator
+// ai-generated: vkteams spike repro - generic fb.do caller and conversation creator
 // probes (startConversation as guest, getAnonymTokenByLink, arbitrary vchat methods).
 package main
 

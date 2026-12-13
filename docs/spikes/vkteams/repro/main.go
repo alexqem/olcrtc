@@ -1,4 +1,4 @@
-// ai-generated: myteam spike repro client - subcommands: chain, joinloop.
+// ai-generated: vkteams spike repro client - subcommands: chain, joinloop.
 // Local spike artifact (spike-captures is git-ignored); not part of the olcrtc module.
 package main
 

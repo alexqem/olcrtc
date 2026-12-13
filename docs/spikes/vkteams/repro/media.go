@@ -1,4 +1,4 @@
-// ai-generated: myteam spike repro - change-media-settings probe. The live
+// ai-generated: vkteams spike repro - change-media-settings probe. The live
 // engine saw the VK_TEAMS SFU reject the command the VK profile sends; this
 // probe replays the frame field-by-field against a real conversation and
 // walks a battery of payload/order variants, printing each server verdict.

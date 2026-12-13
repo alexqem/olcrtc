@@ -1,4 +1,4 @@
-// ai-generated: myteam spike repro - fixture sanitizer (masks credentials before saving).
+// ai-generated: vkteams spike repro - fixture sanitizer (masks credentials before saving).
 package main
 
 import (

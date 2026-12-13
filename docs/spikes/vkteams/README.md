@@ -1,7 +1,7 @@
 # Spike: VK Teams (Myteam) video calls as an olcrtc carrier
 
 Date: 2026-12-13. Status: **GO** (guest join proven end-to-end headless).
-Implemented: `internal/auth/myteam` plus the vkcalls engine parameterized for the VK_TEAMS client profile, registered as `myteam`; DIRECT-2-endpoint decided as recruit-always (the engine's own wait-and-recruit), and `change-media-settings` carries no animoji flag (`chgMs.prohibited`, live probe).
+Implemented: `internal/auth/vkteams` plus the vkcalls engine parameterized for the VK_TEAMS client profile, registered as `vkteams`; DIRECT-2-endpoint decided as recruit-always (the engine's own wait-and-recruit), and `change-media-settings` carries no animoji flag (`chgMs.prohibited`, live probe).
 
 Research method: live capture of the web client (`myteam.mail.ru/webim/vkcalls.html`,
 bundle `vkcalls.20261201150025.js`, VK Calls SDK 2.8.13-beta.12 embedded) in a browser
@@ -218,11 +218,11 @@ as a clear diagnostic.
 
 ## 10. Implementation plan
 
-- `internal/auth/myteam/` - provider: parse room URL (3 shapes, bare hash accepted),
+- `internal/auth/vkteams/` - provider: parse room URL (3 shapes, bare hash accepted),
   run the 6-step chain, hand-rolled form encoding for `startSession` (quirk 3),
   return v1-shaped `Credentials`; tests against a fake gateway mirroring the observed
   paths (copy `internal/auth/mtslink/mtslink_test.go` shape).
-- `internal/engine/myteam/` - either parameterize the vkcalls engine with a client
+- `internal/engine/vkteams/` (the engine registered as vkteams; the vkcalls one parameterized) - either parameterize the vkcalls engine with a client
   profile (clientType, protocolVersion, capabilities, WS query `externalUserId`/`peerId`,
   Origin/Referer headers) or add a thin engine that reuses the signaling client; decide
   after reading `negotiate.go`/`control.go` once more. DIRECT-2-endpoint behavior must be
@@ -240,10 +240,10 @@ as a clear diagnostic.
 
 ## 12. Phase 2: call lifecycle and long sessions
 
-Date: 2026-12-13 (same day). Method: headless Go repro client (`spike-captures/myteam/repro/`,
-module `myteamrepro`, subcommands chain/joinloop/fb/create/dial/redial), ~25 guest joins and
+Date: 2026-12-13 (same day). Method: headless Go repro client (`spike-captures/vkteams/repro/`,
+module `vkteamsrepro`, subcommands chain/joinloop/fb/create/dial/redial), ~25 guest joins and
 ~35 auth chains in ~2 h, no browser, no account, no cookies. All findings below are sanitized;
-live links live in the git-ignored `spike-captures/myteam/links.txt`.
+live links live in the git-ignored `spike-captures/vkteams/links.txt`.
 
 ### 12.1 A. Call lifecycle - verdict: VIABLE, and better than expected
 

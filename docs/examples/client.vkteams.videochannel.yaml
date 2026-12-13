@@ -1,12 +1,12 @@
-# Client config: myteam + videochannel
-# Run: olcrtc docs/examples/client.myteam.videochannel.yaml
+# Client config: vkteams + videochannel
+# Run: olcrtc docs/examples/client.vkteams.videochannel.yaml
 
 mode: cnc # role: srv (server) or cnc (client)
 
 auth:
-  provider: myteam # call service provider used for signaling
+  provider: vkteams # call service provider used for signaling
 
-# For myteam: the VK Teams call join link, no account needed.
+# For vkteams: the VK Teams call join link, no account needed.
 # Must match the server.
 room:
   id: "REPLACE_WITH_MYTEAM_JOIN_LINK" # https://calls.myteam.mail.ru/join/<hash> (a bare hash or the web client's call_id form also work)

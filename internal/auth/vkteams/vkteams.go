@@ -1,8 +1,8 @@
-// Package myteam implements the guest auth provider for VK Teams (Myteam)
+// Package vkteams implements the guest auth provider for VK Teams (Myteam)
 // video call rooms.
 //
 // The provider walks the six-step guest chain observed in the spike
-// (docs/spikes/myteam/README.md, sections 2 and 12.4): a guest identity on
+// (docs/spikes/vkteams/README.md, sections 2 and 12.4): a guest identity on
 // the Mail.ru rapi frontend, an ICQ/BOS IM session, the okcalls token, the
 // call link check, the SDK anonymous login and the join by link. It never
 // uses or stores an account credential; Config.Token is rejected as
@@ -15,8 +15,8 @@
 // p2p flag). The engine behind them is the vkcalls one, parameterized for
 // the VK_TEAMS client profile.
 //
-// ai-generated: the whole package (myteam carrier).
-package myteam
+// ai-generated: the whole package (vkteams carrier).
+package vkteams
 
 import (
 	"bytes"
@@ -90,21 +90,21 @@ const (
 // Static validation and transport errors; wrapped with context at call
 // sites. None of them ever carries a token.
 var (
-	ErrRoomURLRequired   = errors.New("myteam: room url required")
-	ErrRoomRef           = errors.New("myteam: room link is not a myteam calls link")
-	ErrTokenUnsupported  = errors.New("myteam: account token is not supported for guest issue")
-	ErrNameRequired      = errors.New("myteam: guest name required")
-	ErrLinkForbidden     = errors.New("myteam: call link forbidden or unknown")
-	ErrLinkInfoForbidden = errors.New("myteam: call link info forbidden")
-	ErrAPIRejected       = errors.New("myteam: api rejected the request")
-	ErrIncompleteReply   = errors.New("myteam: incomplete reply")
-	ErrBadStatus         = errors.New("myteam: http status")
-	ErrInvalidEndpoint   = errors.New("myteam: invalid signaling endpoint")
-	ErrEndpointUserInfo  = errors.New("myteam: signaling endpoint must not carry userinfo or port")
-	ErrEndpointToken     = errors.New("myteam: endpoint token mismatch")
-	ErrMissingClientType = errors.New("myteam: missing client_type")
-	ErrInvalidDeviceIdx  = errors.New("myteam: invalid device_idx")
-	ErrICEServers        = errors.New("myteam: ice servers")
+	ErrRoomURLRequired   = errors.New("vkteams: room url required")
+	ErrRoomRef           = errors.New("vkteams: room link is not a vkteams calls link")
+	ErrTokenUnsupported  = errors.New("vkteams: account token is not supported for guest issue")
+	ErrNameRequired      = errors.New("vkteams: guest name required")
+	ErrLinkForbidden     = errors.New("vkteams: call link forbidden or unknown")
+	ErrLinkInfoForbidden = errors.New("vkteams: call link info forbidden")
+	ErrAPIRejected       = errors.New("vkteams: api rejected the request")
+	ErrIncompleteReply   = errors.New("vkteams: incomplete reply")
+	ErrBadStatus         = errors.New("vkteams: http status")
+	ErrInvalidEndpoint   = errors.New("vkteams: invalid signaling endpoint")
+	ErrEndpointUserInfo  = errors.New("vkteams: signaling endpoint must not carry userinfo or port")
+	ErrEndpointToken     = errors.New("vkteams: endpoint token mismatch")
+	ErrMissingClientType = errors.New("vkteams: missing client_type")
+	ErrInvalidDeviceIdx  = errors.New("vkteams: invalid device_idx")
+	ErrICEServers        = errors.New("vkteams: ice servers")
 )
 
 // Credential keys of the v1 Extra contract the vkcalls provider defines;
@@ -136,8 +136,8 @@ func New() Provider {
 }
 
 // Engine reports which engine consumes this provider's credentials: the
-// vkcalls engine registered for myteam (the VK_TEAMS client profile).
-func (Provider) Engine() string { return "myteam" }
+// vkcalls engine registered for vkteams (the VK_TEAMS client profile).
+func (Provider) Engine() string { return "vkteams" }
 
 // DefaultServiceURL is empty: a room link is mandatory for VK Teams.
 func (Provider) DefaultServiceURL() string { return "" }
@@ -185,7 +185,7 @@ func (p Provider) Issue(ctx context.Context, cfg auth.Config) (auth.Credentials,
 		if !errors.Is(linkErr, ErrLinkInfoForbidden) {
 			return auth.Credentials{}, linkErr
 		}
-		logger.Debugf("myteam: %v", linkErr)
+		logger.Debugf("vkteams: %v", linkErr)
 	}
 	session, externalID, err := p.anonymLogin(ctx, client, okToken, guest.SN)
 	if err != nil {
@@ -220,7 +220,7 @@ func (p Provider) guestAuth(ctx context.Context, client *http.Client, name, hash
 		},
 	})
 	if err != nil {
-		return guest, fmt.Errorf("myteam: %s: %w", stageGuest, err)
+		return guest, fmt.Errorf("vkteams: %s: %w", stageGuest, err)
 	}
 	env, err := p.rapiPost(ctx, client, stageGuest, body)
 	if err != nil {
@@ -262,7 +262,7 @@ func (p Provider) startSession(ctx context.Context, client *http.Client, guest g
 	req, reqErr := http.NewRequestWithContext(
 		ctx, http.MethodPost, p.apiBase()+"/api/"+rapiVer+"/"+stageStart, strings.NewReader(form))
 	if reqErr != nil {
-		return "", fmt.Errorf("myteam: %s: %w", stageStart, reqErr)
+		return "", fmt.Errorf("vkteams: %s: %w", stageStart, reqErr)
 	}
 	req.Header.Set("Content-Type", contentForm)
 	body, err := readBody(ctx, client, req, stageStart)
@@ -287,7 +287,7 @@ func (p Provider) startSession(ctx context.Context, client *http.Client, guest g
 func (p Provider) callToken(ctx context.Context, client *http.Client, aimsID string) (string, error) {
 	body, err := json.Marshal(map[string]any{"reqId": reqID(), "aimsid": aimsID})
 	if err != nil {
-		return "", fmt.Errorf("myteam: %s: %w", stageCallToken, err)
+		return "", fmt.Errorf("vkteams: %s: %w", stageCallToken, err)
 	}
 	env, err := p.rapiPost(ctx, client, stageCallToken, body)
 	if err != nil {
@@ -315,7 +315,7 @@ func (p Provider) linkInfo(ctx context.Context, client *http.Client, aimsID, has
 		"params": map[string]any{"joinLink": hash},
 	})
 	if err != nil {
-		return "", fmt.Errorf("myteam: %s: %w", stageLinkInfo, err)
+		return "", fmt.Errorf("vkteams: %s: %w", stageLinkInfo, err)
 	}
 	env, err := p.rapiPost(ctx, client, stageLinkInfo, body)
 	if err != nil {
@@ -348,7 +348,7 @@ func (p Provider) anonymLogin(
 		"client_version": 1.1, "client_type": "SDK_JS", "auth_token": okToken,
 	})
 	if marshalErr != nil {
-		return "", "", fmt.Errorf("myteam: %s: %w", stageLogin, marshalErr)
+		return "", "", fmt.Errorf("vkteams: %s: %w", stageLogin, marshalErr)
 	}
 	var reply struct {
 		UID            json.Number `json:"uid"`
@@ -408,7 +408,7 @@ func (p Provider) rapiPost(ctx context.Context, client *http.Client, path string
 	req, reqErr := http.NewRequestWithContext(
 		ctx, http.MethodPost, p.apiBase()+"/api/"+rapiVer+"/"+path, bytes.NewReader(payload))
 	if reqErr != nil {
-		return env, fmt.Errorf("myteam: %s: %w", path, reqErr)
+		return env, fmt.Errorf("vkteams: %s: %w", path, reqErr)
 	}
 	req.Header.Set("Content-Type", contentJSON)
 	body, err := readBody(ctx, client, req, path)
@@ -441,7 +441,7 @@ func (p Provider) fbPost(ctx context.Context, client *http.Client, method string
 	req, reqErr := http.NewRequestWithContext(
 		ctx, http.MethodPost, p.fbBase()+"/fb.do", strings.NewReader(form.Encode()))
 	if reqErr != nil {
-		return fmt.Errorf("myteam: %s: %w", method, reqErr)
+		return fmt.Errorf("vkteams: %s: %w", method, reqErr)
 	}
 	req.Header.Set("Content-Type", contentForm)
 	body, err := readBody(ctx, client, req, method)
@@ -460,12 +460,12 @@ func (p Provider) fbPost(ctx context.Context, client *http.Client, method string
 func readBody(ctx context.Context, client *http.Client, req *http.Request, stage string) ([]byte, error) {
 	resp, doErr := client.Do(req)
 	if doErr != nil {
-		return nil, fmt.Errorf("myteam: %s: %w", stage, doErr)
+		return nil, fmt.Errorf("vkteams: %s: %w", stage, doErr)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	body, readErr := io.ReadAll(io.LimitReader(resp.Body, requestLimit))
 	if readErr != nil {
-		return nil, fmt.Errorf("myteam: %s: %w", stage, readErr)
+		return nil, fmt.Errorf("vkteams: %s: %w", stage, readErr)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("%w: %s answered %d", ErrBadStatus, stage, resp.StatusCode)

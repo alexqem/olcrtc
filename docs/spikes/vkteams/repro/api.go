@@ -1,5 +1,5 @@
-// ai-generated: myteam spike repro - HTTP auth chain (steps 1-6) mirroring the
-// web client wire format captured in phase 1. See docs/spikes/myteam/README.md.
+// ai-generated: vkteams spike repro - HTTP auth chain (steps 1-6) mirroring the
+// web client wire format captured in phase 1. See docs/spikes/vkteams/README.md.
 package main
 
 import (

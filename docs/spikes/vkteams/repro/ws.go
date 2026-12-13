@@ -1,4 +1,4 @@
-// ai-generated: myteam spike repro - WS observation loop (ping/pong, frame log, actions).
+// ai-generated: vkteams spike repro - WS observation loop (ping/pong, frame log, actions).
 package main
 
 import (

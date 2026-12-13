@@ -57,11 +57,11 @@ const (
 )
 
 // clientProfile is the wire constants that tell the okcalls signaling family
-// which client is speaking. VK Calls speaks as VK; VK Teams (myteam) rides
+// which client is speaking. VK Calls speaks as VK; VK Teams (vkteams) rides
 // the same SFU with its own client type, protocol version, capability mask
-// and identity query (myteam spike, sections 1 and 12.4).
+// and identity query vkteams spike, sections 1 and 12.4).
 //
-// ai-generated: the type and the two profiles (myteam carrier).
+// ai-generated: the type and the two profiles vkteams carrier).
 type clientProfile struct {
 	clientType   string // WS query clientType
 	appVersion   string // WS query appVersion

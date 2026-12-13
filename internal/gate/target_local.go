@@ -76,7 +76,7 @@ const (
 	providerSaluteJazz = "salutejazz"
 	providerKtalk      = "ktalk"
 	providerMAX        = "max"
-	providerMyTeam     = "myteam" // ai-generated: the constant (myteam carrier)
+	providerVkTeams    = "vkteams" // ai-generated: the constant (vkteams carrier)
 
 	transportData  = "datachannel"
 	transportVideo = "videochannel"
@@ -154,8 +154,8 @@ func transportsOf(provider string) []string {
 		// spike), so the codec-agnostic videochannel is the proven lane;
 		// vp8channel rides the same publish slot.
 		return []string{transportVP8, transportVideo}
-	case providerMyTeam:
-		// ai-generated: the cell (myteam carrier). The same SFU family as
+	case providerVkTeams:
+		// ai-generated: the cell (vkteams carrier). The same SFU family as
 		// VK Calls: videochannel is the lane the spike measured; vp8channel
 		// waits for its own live validation.
 		return []string{transportVideo}
@@ -198,10 +198,10 @@ type LocalOptions struct {
 	MTSLinkRooms  []string // pool: MTS Link event join links
 	DionRooms     []string // pool: DION join links (https://dion.vc/event/<slug>)
 	KTalkRooms    []string // pool: Kontur Talk room links (https://<space>.ktalk.ru/<room>)
-	// MyTeamRooms is the pool of VK Teams join links
+	// VkTeamsRooms is the pool of VK Teams join links
 	// (calls.myteam.mail.ru/join/<hash> or the web client's call_id form).
-	// ai-generated: the field (myteam carrier).
-	MyTeamRooms []string
+	// ai-generated: the field (vkteams carrier).
+	VkTeamsRooms []string
 	// WBStreamToken is the WB account token the server joins with; the
 	// client stays a guest, as the app is. From EnvWBStreamToken.
 	WBStreamToken string
@@ -469,8 +469,8 @@ func (t *LocalTarget) linkPool(provider string) ([]string, bool) {
 		return t.opts.KTalkRooms, true
 	case providerMAX:
 		return t.opts.MaxRooms, true
-	case providerMyTeam: // ai-generated: the case (myteam carrier)
-		return t.opts.MyTeamRooms, true
+	case providerVkTeams: // ai-generated: the case (vkteams carrier)
+		return t.opts.VkTeamsRooms, true
 	default:
 		return nil, false
 	}

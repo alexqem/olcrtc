@@ -45,8 +45,8 @@ Ready-made examples:
 - [`client.wbstream.seichannel.yaml`](./examples/client/client.wbstream.seichannel.yaml) - wbstream + seichannel cnc
 - [`server.wbstream.vp8channel.yaml`](./examples/server/server.wbstream.vp8channel.yaml) - wbstream + vp8channel srv
 - [`client.wbstream.vp8channel.yaml`](./examples/client/client.wbstream.vp8channel.yaml) - wbstream + vp8channel cnc
-- [`server.myteam.videochannel.yaml`](./examples/server.myteam.videochannel.yaml) - myteam + videochannel srv
-- [`client.myteam.videochannel.yaml`](./examples/client.myteam.videochannel.yaml) - myteam + videochannel cnc
+- [`server.vkteams.videochannel.yaml`](./examples/server.vkteams.videochannel.yaml) - vkteams + videochannel srv
+- [`client.vkteams.videochannel.yaml`](./examples/client.vkteams.videochannel.yaml) - vkteams + videochannel cnc
 - [`failover.yaml`](./examples/failover.yaml) - failover
 
 ## Schema
@@ -54,7 +54,7 @@ Ready-made examples:
 | YAML path | Meaning |
 |---|---|
 | `mode` | `srv`, `cnc` or `gen` |
-| `auth.provider` | `jitsi`, `telemost`, `wbstream`, `salutejazz`, `vkcalls`, `mtslink`, `dion`, `ktalk`, `max`, `myteam`, `none` |
+| `auth.provider` | `jitsi`, `telemost`, `wbstream`, `salutejazz`, `vkcalls`, `mtslink`, `dion`, `ktalk`, `max`, `vkteams`, `none` |
 | `auth.token` | optional pre-issued provider account token |
 | `room.id` | room ID/URL for the chosen provider |
 | `room.channel` | optional channel ID for peer-routing scenarios |
@@ -292,7 +292,7 @@ a bare slug or `dion://abc-def-ghi` also work): both ends join as guests, with
 no DION account or secret; for `ktalk` turn guest access on for a Kontur Talk
 room and paste its link (`https://acme.ktalk.ru/abcdefghijkl`, the space and
 the room written in lower case) with `transport: datachannel`: both ends join
-as guests, with no Kontur account or secret; for `myteam` paste a VK Teams
+as guests, with no Kontur account or secret; for `vkteams` paste a VK Teams
 call join link (`https://calls.myteam.mail.ru/join/<hash>`, a bare hash or
 the web client's `call_id` form also work): both ends join as guests, with
 no account or secret, and the engine waits for the room's SERVER topology

@@ -182,7 +182,7 @@ func TestSignalingURL(t *testing.T) {
 }
 
 // ai-generated: the VK_TEAMS profile of the same URL builder and the
-// identity key it reads the self participant by (myteam carrier).
+// identity key it reads the self participant by vkteams carrier).
 func TestSignalingTeamsURL(t *testing.T) {
 	endpoint := "wss://videowebrtc.example.okcdn.ru/ws2?externalUserId=e28620abdc9be8%40guest&conversationId=c&token=t&peerId=5195402978432644"
 	got, err := signalingURL(endpoint, vkTeamsProfile)
@@ -242,7 +242,7 @@ func (f *mediaFakeSFU) serve() {
 // blob that enables animoji (probed live, 2026-12-13): the teams frame must
 // carry the accepted flag set, the VK frame must keep its captured one.
 //
-// ai-generated: the test (myteam carrier).
+// ai-generated: the test vkteams carrier).
 func TestMediaSettingsFollowTheProfile(t *testing.T) {
 	upgrader := websocket.Upgrader{CheckOrigin: func(*http.Request) bool { return true }}
 	for _, tc := range []struct {

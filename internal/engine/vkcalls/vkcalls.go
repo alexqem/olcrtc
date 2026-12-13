@@ -110,22 +110,22 @@ type generation struct {
 
 // New builds a VK Calls session from provider credentials.
 //
-// ai-generated: split into newSession so NewTeams can share it (myteam).
+// ai-generated: split into newSession so NewTeams can share it (vkteams).
 func New(_ context.Context, cfg engine.Config) (engine.Session, error) {
 	return newSession(vkProfile, cfg)
 }
 
-// NewTeams builds a VK Teams (myteam) session: the same engine over the
+// NewTeams builds a VK Teams (vkteams) session: the same engine over the
 // VK_TEAMS client profile (clientType VK_TEAMS, protocolVersion 6,
-// capabilities 253F, the endpoint's peerId identity; myteam spike, sections
+// capabilities 253F, the endpoint's peerId identity; vkteams spike, sections
 // 1 and 12.4). The topology rule is the VK one and stays: the engine waits
 // for SERVER and recruits signaling-only guests to flip a fresh room -
 // recruit always; a DIRECT join without the recruit is not offered, since a
-// two-endpoint myteam room never switches on its own and the lane is
+// two-endpoint vkteams room never switches on its own and the lane is
 // measured on SERVER. The profile's change-media-settings carries no animoji
 // flag: the VK_TEAMS backend answers chgMs.prohibited to one (live probe).
 //
-// ai-generated: the constructor (myteam carrier).
+// ai-generated: the constructor vkteams carrier).
 func NewTeams(_ context.Context, cfg engine.Config) (engine.Session, error) {
 	return newSession(vkTeamsProfile, cfg)
 }
@@ -227,7 +227,7 @@ func (s *Session) Connect(ctx context.Context) error {
 // (spike 12.4, probed live 2026-12-13), the VK one took the animoji flag of
 // the original capture.
 //
-// ai-generated: the method (myteam carrier; the payload moved into the
+// ai-generated: the method vkteams carrier; the payload moved into the
 // profile).
 func (s *Session) setMediaSettings(ctx context.Context, signal *signalingClient) error {
 	_, err := signal.command(ctx, "change-media-settings",

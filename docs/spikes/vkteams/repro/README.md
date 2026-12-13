@@ -1,8 +1,8 @@
-# myteam spike repro client
+# vkteams spike repro client
 
 Standalone Go module (not part of the olcrtc module tree) used to verify the VK Teams
 (Myteam) guest-call protocol headlessly during the spike. Source of the wire-format
-findings in `docs/spikes/myteam/README.md`.
+findings in `docs/spikes/vkteams/README.md`.
 
 Build: `go build ./...` (Go 1.24+, needs network access to the live backend).
 

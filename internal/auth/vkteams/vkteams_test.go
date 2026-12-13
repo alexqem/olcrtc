@@ -1,4 +1,4 @@
-package myteam
+package vkteams
 
 import (
 	"context"

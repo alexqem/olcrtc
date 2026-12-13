@@ -52,7 +52,7 @@ olcrtc /etc/olcrtc/client.yaml
 | YAML path | Значение |
 |---|---|
 | `mode` | `srv`, `cnc` или `gen` |
-| `auth.provider` | `jitsi`, `telemost`, `wbstream`, `salutejazz`, `vkcalls`, `mtslink`, `dion`, `ktalk`, `max`, `myteam`, `none` |
+| `auth.provider` | `jitsi`, `telemost`, `wbstream`, `salutejazz`, `vkcalls`, `mtslink`, `dion`, `ktalk`, `max`, `vkteams`, `none` |
 | `auth.token` | необязательный заранее выданный токен аккаунта провайдера |
 | `room.id` | ID/URL комнаты для выбранного провайдера |
 | `room.channel` | необязательный ID канала для peer-routing сценариев |
@@ -290,7 +290,7 @@ failover:
 DION; для `ktalk` включи гостевой доступ у комнаты Kontur Talk и вставь её
 ссылку (`https://acme.ktalk.ru/abcdefghijkl`, пространство и комната строчными
 буквами) с `transport: datachannel`: оба конца входят гостями, без аккаунта и
-секрета Kontur; для `myteam` вставь ссылку входа в звонок VK Teams
+секрета Kontur; для `vkteams` вставь ссылку входа в звонок VK Teams
 (`https://calls.myteam.mail.ru/join/<hash>`, подойдёт голый хеш или форма
 веб-клиента с `call_id`): оба конца входят гостями, без аккаунта и секрета,
 а движок ждёт топологию SERVER так же, как движок vkcalls.
