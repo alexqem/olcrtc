@@ -31,6 +31,8 @@ func main() {
 		err = cmdDial(os.Args[2:])
 	case "redial":
 		err = cmdRedial(os.Args[2:])
+	case "media":
+		err = cmdMedia(os.Args[2:])
 	default:
 		usage()
 	}
@@ -47,7 +49,8 @@ func usage() {
   repro.exe fb       -method <vchat.x> -params <json> [-params-file f] -link <hash> -session=true|false -v
   repro.exe create   -link <hash> -name <n> -session=true|false [-nolinkinfo]
   repro.exe dial     -url <ws> [-url-file f] [-extra <query>] -observe <sec> -action close|hangup|abrupt -frames <file>
-  repro.exe redial   -link <hash|url> -name <n> -hold <sec> -gap <sec> -observe2 <sec> -frames <file>`)
+  repro.exe redial   -link <hash|url> -name <n> -hold <sec> -gap <sec> -observe2 <sec> -frames <file>
+  repro.exe media    -link <hash|url> | -mint -name <n> -order after-allocate|after-connection -variants <list> -frames <file>`)
 	os.Exit(2)
 }
 
