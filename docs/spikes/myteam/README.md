@@ -1,6 +1,7 @@
 # Spike: VK Teams (Myteam) video calls as an olcrtc carrier
 
 Date: 2026-12-13. Status: **GO** (guest join proven end-to-end headless).
+Implemented: `internal/auth/myteam` plus the vkcalls engine parameterized for the VK_TEAMS client profile, registered as `myteam`; DIRECT-2-endpoint decided as recruit-always (the engine's own wait-and-recruit), and `change-media-settings` carries no animoji flag (`chgMs.prohibited`, live probe).
 
 Research method: live capture of the web client (`myteam.mail.ru/webim/vkcalls.html`,
 bundle `vkcalls.20261201150025.js`, VK Calls SDK 2.8.13-beta.12 embedded) in a browser
@@ -165,6 +166,11 @@ Topology behavior measured live (identical to VK Calls):
 8. No rate limiting or blocking observed during the spike (deliberately few requests).
 9. Telemetry noise (xray.mail.ru, top-fwz1, apptracer) rides along in the web client;
    irrelevant to the carrier.
+10. `change-media-settings` with `isAnimojiEnabled:true` is rejected with
+   `chgMs.prohibited` on the VK_TEAMS backend (live probe, 2026-12-13, both DIRECT and
+   SERVER); the same payload without the flag, or with it false, is accepted. The
+   engine's VK_TEAMS profile therefore sends no animoji flag (see
+   `internal/engine/vkcalls`, clientProfile).
 
 ## 7. Traffic verification (measured)
 
