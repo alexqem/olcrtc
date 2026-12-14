@@ -1,6 +1,7 @@
 # Spike: VK Teams (Myteam) video calls as an olcrtc carrier
 
-Date: 2026-12-13. Status: **GO** (guest join proven end-to-end headless).
+Date: 2026-12-13; day-2 cross-day probes 2026-12-14. Status: **GO** (guest join proven
+end-to-end headless; invite links survive 24+ h idle).
 
 Research method: live capture of the web client (`myteam.mail.ru/webim/vkcalls.html`,
 bundle `vkcalls.20261201150025.js`, VK Calls SDK 2.8.13-beta.12 embedded) in a browser
@@ -237,7 +238,9 @@ as a clear diagnostic.
 Date: 2026-12-13 (same day). Method: headless Go repro client (`spike-captures/myteam/repro/`,
 module `myteamrepro`, subcommands chain/joinloop/fb/create/dial/redial), ~25 guest joins and
 ~35 auth chains in ~2 h, no browser, no account, no cookies. All findings below are sanitized;
-live links live in the git-ignored `spike-captures/myteam/links.txt`.
+live links live in the git-ignored `spike-captures/myteam/links.txt`. Day-2 (2026-12-14):
+cross-day probes re-joined all four conversations 24-26 h after creation (A2 verdict in 12.1);
+E14 loop complete 8/8 (12.5); the C8 browser soak tab died overnight (12.3).
 
 ### 12.1 A. Call lifecycle - verdict: VIABLE, and better than expected
 
@@ -251,7 +254,8 @@ was itself a `<hex>@guest` - guest-created conversations are a normal citizen of
 backend. Tunnel model impact: the server bot can mint its own permanent room with zero
 credentials; clients join by link; no host account exists anywhere in the chain.
 Empty-conversation survival: the phase-1 conversation stayed `state:"ACTIVE"` for 6+ hours
-with zero connected participants (cross-day check pending).
+with zero connected participants on day 1; the day-2 probe re-joined it 26.2 h
+after creation (A2).
 
 **A2. Link reuse: same-day YES.** The original invite link resolved and joined repeatedly
 over hours (conversation UUID stable, `participantsLimit:20480`). Self-created links are
@@ -259,10 +263,14 @@ joinable by OTHER guest identities via `vchat.joinConversationByLink` (proven). 
 `rapi/okcalls/callLinkInfo` for a self-created link returns status **40003** for a
 non-creator guest (with a correct-looking scope), while the join itself works - the provider
 must treat 40003 as "info forbidden", NOT as a dead link, and must not gate joins on it.
-Cross-day reuse: pending (schedule a next-day probe).
+Cross-day reuse: **YES** (day-2 probe, 2026-12-14). The original invite link
+joined 26.2 h after creation (full chain, same conversation UUID); all three
+self-created links also joined 24+ h later, and the 40003 callLinkInfo trap
+reproduced on each self-created link while the join still worked.
 
-**A3. Max duration:** none observed inside the test window; the empty conversation persisted
-6+ hours. The 2-4 h media soak (C8) is the real answer for active calls; pending.
+**A3. Max duration:** none observed; the empty conversation persisted 26+ h (day-2
+re-join). The 2-4 h media soak (C8) is the real answer for active calls; browser-tab
+soaks keep dying unattended (12.3), the headless pion publisher is the production path.
 
 ### 12.2 B. Long-session and rejoin mechanics
 
@@ -296,7 +304,9 @@ Cross-day reuse: pending (schedule a next-day probe).
 ### 12.3 C. Server/publisher role
 
 - SERVER topology is sticky: the phase-1 room flipped to SERVER when a 3rd participant
-  joined and has stayed SERVER for hours across many join/leave cycles.
+  joined and has stayed SERVER for hours across many join/leave cycles, and across 26+ h
+  of overnight idle (day-2 re-join still reads SERVER; the single-participant self-created
+  rooms read DIRECT).
 - Per-conversation media caps differ: the original room caps camera at 1200 kbps, the
   self-created rooms at 2000 kbps (settings-update notification). Don't hardcode caps.
 - C8 interim (browser SDK soak, synthetic canvas 640x480@15 + tone): publishing confirmed
@@ -304,9 +314,12 @@ Cross-day reuse: pending (schedule a next-day probe).
   growing), RTT 16 ms, loss 0, ~666 kbps available outbound; audio sent 0 bytes (autoplay
   policy suspends the AudioContext without a user gesture - silent audio track still
   published). The page died ~45 min in (tab reset to about:blank); relaunched - browser
-  soaks are fragile, a headless pion publisher is the production-grade C8.
-- The original conversation survived 2.8+ h from creation (callLinkInfo `createdAt` to the
-  post-loop control join) with all participants gone in between - see A1/A2.
+  soaks are fragile, a headless pion publisher is the production-grade C8. Day-2: the
+  relaunched tab was found reset to about:blank again (died overnight, 2nd occurrence)
+  and was relaunched again; browser-tab soaks do not survive unattended overnight on
+  this box.
+- The original conversation survived 26+ h from creation (day-2 cross-day re-join) with
+  all participants gone in between - see A1/A2.
 
 ### 12.4 D. Provider-spec pins (verified, no guessing)
 
@@ -346,7 +359,9 @@ device=browser, capabilities=253F, tgt=join` (+`recoverTs` on retry). No Origin/
   UTC, 55 min, one IP, one link): 8/8 `ok:true`, chain_ms 283-447, unique random `sn`
   per join, zero throttle/captcha/failing steps; a 9th control join immediately after the
   loop also succeeded. Across the whole evening ~35 auth chains + ~30 WS joins from one IP:
-  no blocking observed at this rate.
+  no blocking observed at this rate. Day-2 (2026-12-14) added 5 more joins
+  (original + 3 self-created + 1 clean re-run) from the same IP: still zero
+  throttle/captcha/failing steps.
 - E15 fingerprintable state: nothing persistent client-side (no cookies, random sn/peerId/
   deviceId/name per join). Server-side identity is per-auth; the only stable signal is the
   IP. What would look bot-like: fixed display names, join cadence far above human, and
